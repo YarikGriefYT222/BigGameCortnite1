@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /users/{u} { allow read: if request.auth.uid == u; allow write: if false; }
+    match /plates/{p} { allow read: if request.auth != null && resource.data.owner == request.auth.uid; allow write: if false; }
+    match /listings/{l} { allow read: if request.auth != null; allow write: if false; }
+    match /profiles/{p} { allow read: if request.auth != null; allow write: if false; }
+  }
+}

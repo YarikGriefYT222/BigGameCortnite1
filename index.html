@@ -1,0 +1,86 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luvr</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#121411;--card:#1f241e;--line:#3a4234;--gold:#e1b872;--tx:#f3f4f1;--mut:#8a9188}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:110px;max-width:520px;margin:auto}
+header{position:sticky;top:0;z-index:5;background:#101210;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:1px;font-size:13px;flex:1}
+.logo i{width:20px;height:24px;border-left:6px solid var(--gold);border-bottom:6px solid var(--gold);display:block}
+.pill{border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--gold);font-weight:600;background:#181c17}
+main{padding:14px}h1{font-size:30px;margin:6px 0}h3{margin:18px 0 8px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;position:relative}
+.lights{background:radial-gradient(circle,#e1b872 2px,transparent 3px) 0 0/22px 10px repeat-x;height:10px;margin:-4px 0 8px;opacity:.7}
+.btn{background:var(--gold);color:#17140c;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;width:100%}
+.btn.s{width:auto;padding:8px 12px;font-size:13px}.btn.g{background:#262c24;color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.bar{height:6px;background:#0c0e0b;border-radius:9px;overflow:hidden;margin:8px 0}.bar b{display:block;height:100%;background:var(--gold)}
+.pl{display:inline-flex;align-items:stretch;background:#fff;color:#000;border:2px solid #000;border-radius:9px;font-weight:800;box-shadow:0 0 0 2px #fff;height:58px;font-family:"DIN Alternate","Arial Narrow",Arial,sans-serif}
+.pl b{font-size:36px;padding:0 12px;display:flex;align-items:center;letter-spacing:2px}
+.pl i{font-style:normal;border-left:2px solid #000;padding:2px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;line-height:1;min-width:58px}
+.pl small{font-size:10px;margin-top:2px}.pl.sm{height:42px}.pl.sm b{font-size:25px;padding:0 8px}.pl.sm i{font-size:17px;min-width:42px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.row>*{min-width:0}
+.tag{font-size:13px;display:flex;align-items:center;gap:6px;margin:8px 0}.tag:before{content:"";width:8px;height:8px;border-radius:9px;background:var(--c)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:8px 0}.tabs button{white-space:nowrap}
+select,input{background:#171b16;border:1px solid var(--line);border-radius:12px;color:var(--tx);padding:11px;font-size:15px;width:100%}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;display:grid;grid-template-columns:repeat(5,1fr);background:#1b201a;border:1px solid var(--line);border-radius:28px;padding:6px;z-index:6;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+nav button{background:0;border:0;color:var(--mut);padding:9px 0;border-radius:22px;font-size:11px}nav button.on{background:#2a3026;color:var(--gold)}
+nav span{display:block;font-size:19px}
+.reveal{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.glow{box-shadow:0 0 28px var(--c)}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#252b22;border:1px solid var(--gold);padding:12px 16px;border-radius:14px;z-index:20;max-width:90%}
+.modal{position:fixed;inset:0;background:#000b;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{width:100%;max-width:380px}
+</style></head><body><div id="app"></div><div id="ov"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyBNHGsVu1ixOJt1ljwpvN5dSviF5ketRbA",authDomain:"fastboter-26070.firebaseapp.com",projectId:"fastboter-26070",storageBucket:"fastboter-26070.firebasestorage.app",messagingSenderId:"729110540459",appId:"1:729110540459:web:fc99917b4f6a40e63547ee"};
+const R={common:['Обычный','#8a9188'],uncommon:['Необычный','#4ade80'],rare:['Редкий','#38bdf8'],epic:['Эпический','#c084fc'],legendary:['Легендарный','#fbbf24'],mythic:['Мифический','#f87171'],exclusive:['Эксклюзивный','#e5c375']};
+const KEYS=Object.keys(R),ODDS=[60,22,11,5,1.7,.25,.05]; // должны совпадать с functions/index.js
+const tg=window.Telegram.WebApp;firebase.initializeApp(CFG);
+const auth=firebase.auth(),db=firebase.firestore(),fn=firebase.functions();
+const call=(n,d)=>fn.httpsCallable(n)(d||{}).then(r=>r.data);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={tab:'spin',u:null,plates:[],ls:[],top:[],last:null,busy:0,f:'all',uid:null};
+const $=id=>document.getElementById(id);
+const plate=(p,sm)=>`<div class="pl ${sm?'sm':''}"><b>${p.l1}${p.d}${p.l2}</b><i>${p.r}<small>RUS</small></i></div>`;
+const tag=r=>`<div class="tag" style="--c:${R[r][1]};color:${R[r][1]}">${R[r][0]}</div>`;
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+function ask(title,cb){$('ov').innerHTML=`<div class="modal"><div class="card"><h3 style="margin-top:0">${title}</h3><input id="ai" type="number" min="1" inputmode="numeric"><div class="row" style="margin-top:12px"><button class="btn g" onclick="$('ov').innerHTML=''">Отмена</button><button class="btn" id="ok">Подтвердить</button></div></div></div>`;$('ok').onclick=()=>{const v=$('ai').value;$('ov').innerHTML='';cb(v)}}
+async function act(name,data,after){if(S.busy)return;S.busy=1;render();try{const r=await call(name,data);after&&after(r)}catch(e){toast(e.message||'Ошибка')}S.busy=0;render()}
+async function boot(){
+ if(!tg.initData){$('app').innerHTML='<main><h1>Откройте через Telegram</h1><p class="mut">Это Mini App: вход выполняется только через бота.</p></main>';return}
+ tg.ready();tg.expand();
+ try{const{token}=await call('authTelegram',{initData:tg.initData});const c=await auth.signInWithCustomToken(token);S.uid=c.user.uid}catch(e){$('app').innerHTML='<main><h1>Ошибка входа</h1><p class="mut">'+esc(e.message)+'</p></main>';return}
+ db.doc('users/'+S.uid).onSnapshot(d=>{S.u=d.data();render()});
+ db.collection('plates').where('owner','==',S.uid).onSnapshot(q=>{S.plates=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+ db.collection('listings').where('status','==','active').onSnapshot(q=>{S.ls=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+ db.collection('profiles').orderBy('plateCount','desc').limit(20).onSnapshot(q=>{S.top=q.docs.map(d=>({id:d.id,...d.data()}));render()});
+}
+const freeLeft=()=>!S.u?0:(Date.now()-S.u.windowStart>=3600000?100:S.u.free);
+const filt=a=>S.f==='all'?a:a.filter(x=>(x.rarity||x.plate.rarity)===S.f);
+const fsel=()=>`<select onchange="S.f=this.value;render()"><option value="all">Все качества</option>${KEYS.map(k=>`<option value="${k}" ${S.f===k?'selected':''}>${R[k][0]}</option>`).join('')}</select>`;
+const V={
+spin(){const fl=freeLeft(),b=S.u.balance,l=S.last;return`
+<div class="card"><div class="lights"></div><div class="row"><b>100 прокруток в час</b><span class="mut">${fl} из 100</span></div><div class="bar"><b style="width:${fl}%"></b></div>
+<div class="mut">Новый запас — через час после первой прокрутки. Остаток не копится.</div><div class="mut" style="margin-top:8px;color:var(--gold)">${b} лавров · не сгорают · 1 лавр = 1 прокрутка</div></div>
+<div class="card ${l?'glow reveal':''}" style="min-height:200px;text-align:center;${l?'--c:'+R[l.rarity][1]:''}">${l?`<div class="mut">Добавлен в коллекцию</div><div style="margin:26px 0">${plate(l)}</div>${tag(l.rarity)}<div class="mut">Ценность: ${l.value} лавров</div>`:'<div class="mut" style="padding:70px 0">Нажмите «Крутить», чтобы получить номер</div>'}</div>
+<button class="btn" ${S.busy||(!fl&&b<1)?'disabled':''} onclick="act('spin',{},r=>{S.last=r;tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred('success')})">${fl?'Крутить бесплатно':b?'Крутить за 1 лавр':'Нет попыток'}</button>
+<h3>Шансы выпадения</h3><div class="card">${KEYS.map((k,i)=>`<div class="row" style="padding:4px 0"><span style="color:${R[k][1]}">${R[k][0]}</span><b>${ODDS[i]}%</b></div>`).join('')}<div class="mut" style="margin-top:8px">Рандом считается на сервере. Вывода в реальные деньги нет.</div></div>`},
+stock(){const a=filt(S.plates),tot=S.plates.reduce((s,p)=>s+p.value,0);return`<h1>Ваши. И только ваши.</h1><div class="mut">${S.plates.length} номеров · общая ценность ${tot} лавров</div><div style="margin:12px 0">${fsel()}</div>`+(a.length?a.map(p=>`<div class="card" style="text-align:center"><div style="margin:8px 0 4px">${plate(p)}</div>${tag(p.rarity)}<div class="mut">Ценность ${p.value} лавров${p.status==='listed'?' · на рынке':''}</div>${p.status==='owned'?`<div class="row" style="margin-top:10px"><button class="btn g s" onclick="act('sellToBank',{plateId:'${p.id}'},r=>toast('+'+r.gain+' лавров'))">Продать банку (70%)</button><button class="btn s" onclick="ask('Цена на рынке, лавров',v=>act('listPlate',{plateId:'${p.id}',price:v},()=>toast('Выставлено')))">На рынок</button></div>`:''}</div>`).join(''):'<div class="card mut">Пусто. Откройте вкладку «Крутить».</div>')},
+market(){const a=filt(S.ls).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0));return`<h1>Рынок номеров</h1><div class="mut">Находите своё. Продавайте и обменивайте коллекцию.</div><div class="card row"><span class="mut">Ваши лавры</span><b style="font-size:22px;color:var(--gold)">${S.u.balance}</b></div><div style="margin:8px 0">${fsel()}</div><div class="mut">Объявлений: ${a.length}</div>`+a.map(l=>{const me=l.seller===S.uid;return`<div class="card" style="text-align:center"><div class="lights"></div><div class="mut">@${esc(l.sellerName)}</div><div style="margin:14px 0 4px">${plate(l.plate)}</div>${tag(l.plate.rarity)}<div class="row"><b style="color:var(--gold);font-size:20px">${l.price} лавров</b>${me?`<button class="btn g s" onclick="act('cancelListing',{listingId:'${l.id}'},()=>toast('Снято с продажи'))">Снять</button>`:`<button class="btn s" onclick="if(confirm('Купить за ${l.price} лавров? Номер сразу перейдёт на ваш склад.'))act('buyListing',{listingId:'${l.id}'},()=>toast('Куплено!'))">Купить</button>`}</div></div>`}).join('')+(a.length?'':'<div class="card mut">Объявлений пока нет</div>')+'<div class="mut">Комиссию 10% платит продавец.</div>'},
+top(){return`<h1>Топ коллекционеров</h1><div class="mut">По количеству номеров</div>`+S.top.map((p,i)=>`<div class="card row" ${p.id===S.uid?'style="border-color:var(--gold)"':''}><div><b>${i+1}. ${esc(p.name)}</b><div class="mut">Ценность ${p.value} лавров</div></div><b style="color:var(--gold)">${p.plateCount} шт.</b></div>`).join('')},
+more(){const u=S.u,done=u.lastDaily===new Date().toISOString().slice(0,10);return`<h1>Все разделы</h1><div class="card"><b>${esc(u.name)}</b><div class="mut">Telegram ID: ${u.tgId}</div></div>
+<h3>Бонусы</h3><div class="card"><div class="lights"></div><b>Серия дней: ${u.streak}</b><div class="mut" style="margin:6px 0 12px">Вход +4 · каждый 7-й день +19 · каждый 30-й +60 лавров.</div><button class="btn" ${done||S.busy?'disabled':''} onclick="act('claimDaily',{},r=>toast('+'+r.reward+' лавров'))">${done?'✓ Сегодня получено':'Забрать награду'}</button></div>
+<h3>Правила</h3><div class="card mut">Игровая валюта лавры не выводится в реальные деньги. Шансы выпадения показаны до крутки. Покупки и крутки выполняются на сервере.</div>`}};
+function render(){const a=$('app');if(!a||!S.u)return;
+ a.innerHTML=`<header><div class="logo"><i></i>LUVR<br>NOMER</div><button class="pill" style="border-radius:12px" onclick="tg.requestFullscreen&&tg.requestFullscreen()">⛶</button><div class="pill">🏪 ${S.u.balance} ⓛ</div></header><main>${V[S.tab]()}</main>
+ <nav>${[['spin','🔀','Крутить'],['stock','🗄','Склад'],['market','🛍','Рынок'],['top','🏆','Топ'],['more','⋯','Ещё']].map(([k,i,t])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';S.f='all';render();scrollTo(0,0)"><span>${i}</span>${t}</button>`).join('')}</nav>`}
+boot();
+</script></body></html>
